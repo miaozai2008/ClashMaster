@@ -12,6 +12,10 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+# MuMuManager emits UTF-8 JSON. A fresh, hidden Windows PowerShell otherwise
+# decodes it using the system code page and corrupts non-ASCII instance names.
+# Set this here too: the GUI starts us in a separate process after a reboot.
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 . (Join-Path $PSScriptRoot "local_config.ps1")
 if (-not $PSBoundParameters.ContainsKey("VmIndex")) { $VmIndex = Get-LocalSetting "CR_VM_INDEX" }
 if (-not $PSBoundParameters.ContainsKey("VmName")) { $VmName = Get-LocalSetting "CR_VM_NAME" }
