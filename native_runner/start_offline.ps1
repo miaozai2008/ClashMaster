@@ -49,6 +49,12 @@ function Invoke-Adb {
         [Parameter(Mandatory)][string[]]$Arguments,
         [switch]$AllowFailure
     )
+    # Android updates firewall rules during package replacement. Wait for its
+    # xtables lock rather than treating a transient busy query as a missing chain.
+    if ($Arguments.Count -ge 5 -and $Arguments[2] -eq "shell" -and
+        $Arguments[3] -in @("iptables", "ip6tables") -and $Arguments[4] -ne "-w") {
+        $Arguments = @($Arguments[0..3]) + @("-w", "5") + @($Arguments[4..($Arguments.Count - 1)])
+    }
     # Capture expected probe failures (for example a not-yet-created iptables
     # chain) so idempotent startup does not emit misleading red error lines.
     # With the script-wide ErrorActionPreference=Stop, Windows PowerShell can
